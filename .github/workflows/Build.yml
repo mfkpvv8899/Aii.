@@ -9,26 +9,31 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout do código
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
-          # AQUI: Aponte para a pasta onde está o projeto Android
-          build-root-directory: ./RobloxAutoPlayAI.zip
 
-      # Não precisa de chmod se usar o gradle global, mas é boa prática
+      - name: Gerar Gradle Wrapper
+        run: gradle wrapper
+
+      - name: Dar permissão de execução
+        run: chmod +x ./gradlew
+
       - name: Build debug APK
-        run: gradle assembleDebug --stacktrace
-        working-directory: ./RobloxAutoPlayAI.zip #Repita a pasta aqui
+        run: ./gradlew assembleDebug --stacktrace
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload do APK
+        uses: actions/upload-artifact@v4
         with:
           name: RobloxAutoPlayAI-apk
-          # Ajuste o caminho do APK para incluir a pasta
-          path: ./RobloxAutoPlayAI.zip/app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/*.apk
