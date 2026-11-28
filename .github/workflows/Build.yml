@@ -12,6 +12,16 @@ jobs:
       - name: Checkout do código
         uses: actions/checkout@v4
 
+      # 1. Novo passo: Extrair o arquivo ZIP
+      - name: Extrair ZIP
+        run: |
+          # Substitua pelo nome exato do seu arquivo zip caso tenha mudado
+          unzip RobloxAutoPlayAI.zip -d ./projeto
+          # Move os arquivos extraídos para a raiz
+          mv ./projeto/* . 
+          # Se os arquivos estiverem dentro de uma subpasta dentro do zip, o comando acima pode falhar.
+          # Se falhar, tente usar: mv ./projeto/*/* .
+
       - name: Configurar Java 17
         uses: actions/setup-java@v4
         with:
