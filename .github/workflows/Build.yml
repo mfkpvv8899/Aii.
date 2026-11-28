@@ -14,27 +14,24 @@ jobs:
 
       - name: Extrair ZIP e mover para a raiz
         run: |
-          # Pega o nome do primeiro arquivo .zip ou sem extensão que encontrar
+          # Procura o arquivo zip ou pasta compactada
           FILE=$(ls | grep -i "RobloxAutoPlayAI" | head -n 1)
-          echo "Arquivo encontrado: $FILE"
+          if [ -z "$FILE" ]; then
+            echo "Erro: ZIP não encontrado!"
+            exit 1
+          fi
           
-          # Extrai para uma pasta temporária
+          echo "Extraindo: $FILE"
           unzip -o "$FILE" -d ./temp_extract
           
-          # Verifica se a extração criou uma subpasta (ex: rap/ ou RobloxAutoPlayAI/)
-          # Se tiver apenas uma pasta dentro, move o conteúdo dela para a raiz
+          # Move o conteúdo para a raiz do repositório
           if [ $(ls -1 ./temp_extract | wc -l) -eq 1 ] && [ -d "./temp_extract/$(ls -1 ./temp_extract | head -n 1)" ]; then
-            echo "Pasta extra detectada. Movendo conteúdo para a raiz..."
             mv ./temp_extract/*/* .
           else
-            echo "Arquivos soltos detectados. Movendo para a raiz..."
             mv ./temp_extract/* .
           fi
           
-          # Limpa a pasta temporária
           rm -rf ./temp_extract
-          
-          # Mostra a estrutura final para debug (vai aparecer no log)
           echo "--- ARQUIVOS NA RAIZ ---"
           ls -la
 
