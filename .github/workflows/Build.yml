@@ -12,30 +12,31 @@ jobs:
       - name: Checkout do código
         uses: actions/checkout@v4
 
-      - name: Extrair ZIP (Auto-detectar nome)
+      - name: Extrair ZIP e mover para a raiz
         run: |
-          # Procura qualquer arquivo que comece com "RobloxAutoPlayAI"
+          # Pega o nome do primeiro arquivo .zip ou sem extensão que encontrar
           FILE=$(ls | grep -i "RobloxAutoPlayAI" | head -n 1)
-          
-          if [ -z "$FILE" ]; then
-            echo "Erro: Nenhum arquivo RobloxAutoPlayAI encontrado na raiz do repositório."
-            exit 1
-          fi
-          
           echo "Arquivo encontrado: $FILE"
           
-          # Tenta extrair. O -o sobrescreve se já existir.
-          # Se o arquivo não for um zip válido, o comando falha aqui.
-          unzip -o "$FILE" -d ./projeto_temp
+          # Extrai para uma pasta temporária
+          unzip -o "$FILE" -d ./temp_extract
           
-          # Move os arquivos extraídos para a raiz do repositório
-          mv ./projeto_temp/* . 2>/dev/null || true
-          
-          # Se houver arquivos ocultos (pastas começando com .), move também
-          mv ./projeto_temp/.[!.]* . 2>/dev/null || true
+          # Verifica se a extração criou uma subpasta (ex: rap/ ou RobloxAutoPlayAI/)
+          # Se tiver apenas uma pasta dentro, move o conteúdo dela para a raiz
+          if [ $(ls -1 ./temp_extract | wc -l) -eq 1 ] && [ -d "./temp_extract/$(ls -1 ./temp_extract | head -n 1)" ]; then
+            echo "Pasta extra detectada. Movendo conteúdo para a raiz..."
+            mv ./temp_extract/*/* .
+          else
+            echo "Arquivos soltos detectados. Movendo para a raiz..."
+            mv ./temp_extract/* .
+          fi
           
           # Limpa a pasta temporária
-          rm -rf ./projeto_temp
+          rm -rf ./temp_extract
+          
+          # Mostra a estrutura final para debug (vai aparecer no log)
+          echo "--- ARQUIVOS NA RAIZ ---"
+          ls -la
 
       - name: Configurar Java 17
         uses: actions/setup-java@v4
