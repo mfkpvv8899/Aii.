@@ -21,9 +21,11 @@ jobs:
       - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          # Removemos a versão fixa (8.9) para deixar o wrapper do projeto decidir.
-          # Se o seu projeto for antigo, o wrapper baixará a versão correta automaticamente.
-          gradle-version: wrapper
+          gradle-version: 8.9
+
+      # Nova etapa para gerar o gradlew caso ele não exista no repositório
+      - name: Gerar Gradle Wrapper
+        run: gradle wrapper
 
       - name: Dar permissão de execução ao Gradle Wrapper
         run: chmod +x ./gradlew
